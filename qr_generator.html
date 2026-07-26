@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitQR QR Code Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; background: #f5f5f5; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        input, select, button { padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; width: 100%; box-sizing: border-box; font-size: 16px; }
+        button { background: #4CAF50; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background: #45a049; }
+        #qrcode { text-align: center; margin: 20px 0; }
+        #download { background: #2196F3; margin-top: 10px; }
+        #download:hover { background: #1976D2; }
+        h1 { color: #333; text-align: center; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        .example { background: #e3f2fd; padding: 10px; border-radius: 6px; margin: 10px 0; font-family: monospace; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 FitQR Code Generator</h1>
+        <p>Generate QR codes for railway track fittings to test scanning.</p>
+
+        <label for="data">QR Data (Fitting ID, e.g., FIT-001-2024-VendorA):</label>
+        <input type="text" id="data" value="FIT-001-2024-RailCo" placeholder="Enter fitting data JSON or ID">
+
+        <label for="size">Size:</label>
+        <select id="size">
+            <option value="256">Small (256px)</option>
+            <option value="384" selected>Medium (384px)</option>
+            <option value="512">Large (512px)</option>
+        </select>
+
+        <button onclick="generateQR()">Generate QR Code</button>
+
+        <div id="qrcode"></div>
+
+        <div id="download-section" style="display: none;">
+            <button id="download" onclick="downloadQR()">Download PNG</button>
+        </div>
+
+        <div>
+            <h3>Example Data:</h3>
+            <div class="example">{"id": "FIT-001", "type": "Rail Clip", "vendor": "RailCo", "installDate": "2024-01-15", "location": "Track A1"}</div>
+            <div class="example">FIT-002-2024-ABC</div>
+        </div>
+    </div>
+
+    <script>
+        let currentQR;
+        function generateQR() {
+            const data = document.getElementById('data').value;
+            const size = parseInt(document.getElementById('size').value);
+            const qrcodeDiv = document.getElementById('qrcode');
+            const downloadSection = document.getElementById('download-section');
+
+            if (!data) {
+                alert('Please enter QR data');
+                return;
+            }
+
+            qrcodeDiv.innerHTML = '<p>Generating...</p>';
+
+            QRCode.toCanvas(document.createElement('canvas'), data, {
+                width: size,
+                margin: 1,
+                color: {
+                    dark: '#000000',
+                    light: '#FFFFFF'
+                }
+            }, function (error, canvas) {
+                if (error) {
+                    qrcodeDiv.innerHTML = '<p>Error generating QR code</p>';
+                } else {
+                    qrcodeDiv.innerHTML = '';
+                    qrcodeDiv.appendChild(canvas);
+                    downloadSection.style.display = 'block';
+                    currentQR = canvas.toDataURL('image/png');
+                }
+            });
+        }
+
+        function downloadQR() {
+            const link = document.createElement('a');
+            link.download = 'fitqr-' + document.getElementById('data').value.substring(0,20) + '.png';
+            link.href = currentQR;
+            link.click();
+        }
+
+        // Generate example on load
+        window.onload = function() {
+            generateQR();
+        };
+    </script>
+</body>
+</html>
+
